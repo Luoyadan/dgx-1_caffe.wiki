@@ -13,3 +13,9 @@
 
 `    top[1]->set_data(0.F);`
 
+`110: // convert diff to Btype`
+
+` bottom[0]->mutable_cpu_diff<Btype>();`
+ 
+` bottom[0]->set_diff(0.F);`
+
