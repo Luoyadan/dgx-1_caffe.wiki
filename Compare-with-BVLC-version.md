@@ -19,3 +19,8 @@
  
 ` bottom[0]->set_diff(0.F);`
 
+* base_conv_layer.cpp
+
+`167: this->blobs_[0].reset(new Blob<Dtype>(weight_shape));` ->
+
+`153: this->blobs_[0] = Blob::create<Ftype, Btype>(weight_shape);`
