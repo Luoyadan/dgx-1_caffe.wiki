@@ -189,3 +189,41 @@ _'bias term' -> 'template' usage_
     caffe_set<Ftype>(M_, Ftype(1), bias_multiplier_.template mutable_cpu_data<Ftype>());
   }
 ```
+
+_'template' for 'weight' term?_
+```
+68: const Dtype* weight = this->blobs_[0]->cpu_data(); ->
+68: const Ftype* weight = this->blobs_[0]->template cpu_data<Ftype>();
+```
+_the same way for adjusting 'weight_diff' & 'bias_diff': gradient w.r.t. weight/ bias_
+
+# euclidean_loss_layer.cpp
+_'diff_template'?_
+```
+21: caffe_sub(
+      count,
+      bottom[0]->cpu_data(),
+      bottom[1]->cpu_data(),
+      diff_.mutable_cpu_data()); ->
+
+21: caffe_sub<Ftype>(
+      count,
+      bottom[0]->cpu_data<Ftype>(),
+      bottom[1]->cpu_data<Ftype>(),
+      diff_.template mutable_cpu_data());
+```
+
+```
+38: caffe_cpu_axpby(
+          bottom[i]->count(),              // count
+          alpha,                              // alpha
+          diff_.cpu_data(),                   // a
+          Dtype(0),                           // beta
+          bottom[i]->mutable_cpu_diff());  // b
+38: caffe_cpu_axpby<Btype>(
+          bottom[i]->count(),              // count
+          alpha,                              // alpha
+          diff_.template cpu_data<Btype>(),       // a
+          Btype(0),                           // beta
+          bottom[i]->mutable_cpu_diff<Btype>());  // b
+```
