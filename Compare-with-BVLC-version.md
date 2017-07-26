@@ -244,3 +244,7 @@ _???????????_
         tol<Ftype>(kLOG_THRESHOLD, min_dtype<Ftype>()));
 ```
 
+# sigmoid_cross_entropy_loss_layer.cpp
+_HINT_
+
+**REMOVE ALL normalization or normalizer related functions**
