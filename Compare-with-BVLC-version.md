@@ -94,3 +94,98 @@ _how to use 'template' properly_
 106: caffe_cpu_gemv(CblasNoTrans, bias_dim_, inner_dim_, Btype(1),
           top_diff, bias_multiplier_.template cpu_data<Btype>(), Btype(accum), bias_diff);
 ```
+
+# concat_layer.cpp
+_NOT to use 'template' ?_
+
+```
+64：const Dtype* bottom_data = bottom[i]->cpu_data(); ->
+64: const Ftype* bottom_data = bottom[i]->cpu_data<Ftype>();
+```
+
+# contrastive_loss_layer.cpp
+_use 'Ftype' in LayerSetup?_
+
+```
+void ContrastiveLossLayer<Ftype, Btype>::LayerSetUp(
+27: summer_vec_.mutable_cpu_data()[i] = Dtype(1); ->
+
+27: summer_vec_.mutable_cpu_data()[i] = Ftype(1);
+```
+_do not use 'template' & how to add Ftype in 'caffe_sub'_
+
+```
+35: caffe_sub(
+      count,
+      bottom[0]->cpu_data(),  // a
+      bottom[1]->cpu_data(),  // b
+      diff_.mutable_cpu_data());  // a_i-b_i ->
+35: caffe_sub<Ftype>(
+      count,
+      bottom[0]->cpu_data<Ftype>(),  // a
+      bottom[1]->cpu_data<Ftype>(),  // b
+      diff_.mutable_cpu_data());  // a_i-b_i
+```
+
+_delete 'static_cast?'_
+```
+60: loss = loss / static_cast<Dtype>(bottom[0]->num()) / Dtype(2); ->
+59: loss = loss / bottom[0]->num() / 2.F;
+```
+
+_how to set 'caffe_cpu_axpby' correctly_
+```
+80: caffe_cpu_axpby(
+              channels,
+              alpha,
+              diff_.cpu_data() + (j*channels),
+              Dtype(0.0),
+              bout + (j*channels)); ->
+79: caffe_cpu_axpby(
+              channels,
+              Btype(alpha),
+              diff_.template cpu_data<Btype>() + (j*channels),
+              Btype(0.0),
+              bout + (j*channels));
+
+```
+
+# crop_layer.cpp
+
+_use 'Dtype'_
+```
+71: template <typename Ftype, typename Btype>
+template <typename Dtype>
+void CropLayer<Ftype, Btype>::crop_copy(const vector<Blob*>& bottom,
+             const vector<Blob*>& top,
+             const vector<int>& offsets,
+             vector<int> indices,
+             int cur_dim,
+             const Dtype* src_data,
+             Dtype* dest_data,
+             bool is_forward) {
+```
+
+# eltwise_layer.cpp
+_'Null' change_
+```
+48: const Dtype* bottom_data_a = NULL;
+48: const Ftype* bottom_data_a = nullptr;
+```
+
+# embed_layer.cpp
+_'bias term' -> 'template' usage_
+
+```
+57: if (bias_term_) {
+    vector<int> bias_shape(1, M_);
+    bias_multiplier_.Reshape(bias_shape);
+    caffe_set(M_, Dtype(1), bias_multiplier_.mutable_cpu_data());
+  } ->
+
+57: if (bias_term_) {
+    vector<int> bias_shape(1, M_);
+    bias_multiplier_.Reshape(bias_shape);
+    caffe_set<Ftype>(M_, Ftype(1), bias_multiplier_.template mutable_cpu_data<Ftype>());
+  }
+```
