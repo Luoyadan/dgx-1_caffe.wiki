@@ -227,3 +227,20 @@ _'diff_template'?_
           Btype(0),                           // beta
           bottom[i]->mutable_cpu_diff<Btype>());  // b
 ```
+# filter_layer.cpp
+
+_Ftype exists in reshape func_
+```
+30: const Dtype* bottom_data_selector = bottom[selector_index]->cpu_data(); ->
+30: const Ftype* bottom_data_selector = bottom[selector_index]->cpu_data<Ftype>();
+```
+
+# multinomial_logistic_loss_layer.cpp
+_???????????_
+```
+30: Dtype prob = std::max(
+        bottom_data[i * dim + label], Dtype(kLOG_THRESHOLD)); ->
+30: bottom_data[i * dim + label],
+        tol<Ftype>(kLOG_THRESHOLD, min_dtype<Ftype>()));
+```
+
